@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — PhytoScan{% endblock %}
+{% block content %}
+
+<div class="max-w-7xl mx-auto px-4 py-8">
+
+  <!-- Welcome -->
+  <div class="mb-8 flex items-center justify-between flex-wrap gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-800">
+        Hello, {{ current_user.username }} 👋
+      </h1>
+      <p class="text-gray-500 text-sm mt-1">Here's your crop health overview.</p>
+    </div>
+    <a href="{{ url_for('predict.predict_page') }}"
+       class="gradient-green text-white px-6 py-2.5 rounded-xl font-semibold
+              shadow hover:opacity-90 transition flex items-center gap-2">
+      <i class="fa-solid fa-plus"></i> New Scan
+    </a>
+  </div>
+
+  <!-- Stats cards -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+    {% for icon, label, value, color in [
+      ('fa-microscope',       'Total Scans',     total_scans,    'green'),
+      ('fa-heart',            'Healthy Leaves',  healthy_count,  'emerald'),
+      ('fa-triangle-exclamation','Diseased',     diseased_count, 'red'),
+      ('fa-chart-bar',        'Top Disease',     top_disease,    'yellow'),
+    ] %}
+    <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 card-hover">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-medium text-gray-400 uppercase tracking-wide">{{ label }}</span>
+        <div class="w-9 h-9 bg-{{ color }}-50 rounded-xl flex items-center justify-center">
+          <i class="fa-solid {{ icon }} text-{{ color }}-600 text-sm"></i>
+        </div>
+      </div>
+      <div class="text-2xl font-bold text-gray-800">{{ value }}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="grid md:grid-cols-3 gap-6">
+
+    <!-- Recent scans -->
+    <div class="md:col-span-2 bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-bold text-gray-800 text-lg">Recent Scans</h2>
+        <a href="{{ url_for('history.history') }}"
+           class="text-green-600 text-sm hover:underline">View all</a>
+      </div>
+      {% if recent_scans %}
+        <div class="space-y-3">
+          {% for pred in recent_scans %}
+          <a href="{{ url_for('predict.result', pred_id=pred.id) }}"
+             class="flex items-center gap-4 p-3 rounded-xl hover:bg-gray-50 transition group">
+            <img src="{{ url_for('static', filename='uploads/' + pred.image_filename) }}"
+                 class="w-12 h-12 rounded-xl object-cover border border-gray-200"
+                 onerror="this.src='https://placehold.co/48x48/dcfce7/166534?text=🌿'">
+            <div class="flex-1 min-w-0">
+              <div class="font-semibold text-gray-800 text-sm truncate">
+                {{ pred.species }} — {{ pred.disease.replace('_', ' ') }}
+              </div>
+              <div class="text-gray-400 text-xs mt-0.5">
+                {{ pred.created_at.strftime('%d %b %Y, %I:%M %p') }}
+              </div>
+            </div>
+            <span class="px-2 py-1 rounded-full text-xs font-semibold {{ pred.severity_badge }} shrink-0">
+              {{ pred.severity }}
+            </span>
+          </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="text-center py-12 text-gray-400">
+          <i class="fa-solid fa-leaf text-4xl mb-3 text-gray-200"></i>
+          <p class="text-sm">No scans yet.</p>
+          <a href="{{ url_for('predict.predict_page') }}"
+             class="text-green-600 text-sm hover:underline mt-1 inline-block">
+            Scan your first leaf →
+          </a>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Disease breakdown -->
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+      <h2 class="font-bold text-gray-800 text-lg mb-4">Disease Breakdown</h2>
+      {% if disease_counts %}
+        <div class="space-y-3">
+          {% set total = total_scans if total_scans > 0 else 1 %}
+          {% for row in disease_counts %}
+          {% set pct = ((row.cnt / total) * 100)|round(1) %}
+          <div>
+            <div class="flex justify-between text-sm mb-1">
+              <span class="font-medium text-gray-700">{{ row.disease.replace('_',' ') }}</span>
+              <span class="text-gray-400">{{ row.cnt }}</span>
+            </div>
+            <div class="w-full bg-gray-100 rounded-full h-2">
+              <div class="h-2 rounded-full
+                {% if row.disease == 'Healthy' %}bg-green-500
+                {% elif row.disease == 'Blight' %}bg-red-400
+                {% elif row.disease == 'Leaf_Spot' %}bg-blue-400
+                {% elif row.disease == 'Rust' %}bg-orange-400
+                {% else %}bg-purple-400{% endif %}"
+                   style="width: {{ pct }}%"></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="text-center py-8 text-gray-300 text-sm">
+          No data yet
+        </div>
+      {% endif %}
+
+      <!-- Quick scan CTA -->
+      <div class="mt-6 pt-4 border-t border-gray-100">
+        <a href="{{ url_for('predict.predict_page') }}"
+           class="block w-full text-center gradient-green text-white py-2.5 rounded-xl
+                  font-semibold text-sm hover:opacity-90 transition">
+          <i class="fa-solid fa-camera mr-2"></i>Scan a Leaf
+        </a>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

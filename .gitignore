@@ -1,0 +1,32 @@
+# Virtual environment
+tf_env/
+env/
+
+# Model (too large for GitHub)
+models/*.keras
+models/*.h5
+
+# Datasets
+dataset/
+Plant_Disease_Dataset/
+
+# User uploads and database
+webapp/static/uploads/*
+webapp/plant_disease.db
+*.db
+
+# Environment secrets
+.env
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

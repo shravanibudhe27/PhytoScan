@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}PhytoScan{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+  <style>
+    .gradient-green { background: linear-gradient(135deg, #14532d 0%, #166534 50%, #15803d 100%); }
+    .card-hover { transition: transform 0.2s, box-shadow 0.2s; }
+    .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(0,0,0,0.12); }
+    .upload-zone { border: 2.5px dashed #86efac; transition: all 0.2s; }
+    .upload-zone:hover, .upload-zone.dragover { border-color: #16a34a; background: #f0fdf4; }
+    .severity-none, .severity-mild     { color: #166534; background: #dcfce7; }
+    .severity-moderate { color: #854d0e; background: #fef9c3; }
+    .severity-severe, .severity-critical { color: #991b1b; background: #fee2e2; }
+    .flash-success { background:#dcfce7; border-left:4px solid #16a34a; color:#166534; }
+    .flash-danger  { background:#fee2e2; border-left:4px solid #ef4444; color:#991b1b; }
+    .flash-warning { background:#fef9c3; border-left:4px solid #eab308; color:#854d0e; }
+    .flash-info    { background:#dbeafe; border-left:4px solid #3b82f6; color:#1e40af; }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <nav class="gradient-green shadow-lg sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <a href="{{ url_for('main.index') }}" class="flex items-center gap-2 text-white font-bold text-xl">
+        <i class="fa-solid fa-seedling text-green-300"></i> PhytoScan
+      </a>
+      <div class="flex items-center gap-4">
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('main.dashboard') }}"
+             class="text-green-100 hover:text-white text-sm font-medium transition">
+            <i class="fa-solid fa-gauge mr-1"></i>Dashboard
+          </a>
+          <a href="{{ url_for('predict.predict_page') }}"
+             class="text-green-100 hover:text-white text-sm font-medium transition">
+            <i class="fa-solid fa-magnifying-glass mr-1"></i>Scan Leaf
+          </a>
+          <a href="{{ url_for('history.history') }}"
+             class="text-green-100 hover:text-white text-sm font-medium transition">
+            <i class="fa-solid fa-clock-rotate-left mr-1"></i>History
+          </a>
+          <div class="flex items-center gap-2 ml-2">
+            <div class="w-8 h-8 rounded-full gradient-green border-2 border-green-300
+                        flex items-center justify-center text-white font-bold text-sm">
+              {{ current_user.username[0].upper() }}
+            </div>
+            <span class="text-green-100 text-sm">{{ current_user.username }}</span>
+            <a href="{{ url_for('auth.logout') }}"
+               class="ml-1 text-green-200 hover:text-white text-xs transition">
+              <i class="fa-solid fa-right-from-bracket"></i>
+            </a>
+          </div>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}"
+             class="text-green-100 hover:text-white text-sm font-medium transition">Login</a>
+          <a href="{{ url_for('auth.signup') }}"
+             class="bg-white text-green-700 hover:bg-green-50 px-4 py-1.5 rounded-full
+                    text-sm font-semibold transition">Sign Up</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <!-- Flash messages -->
+  <div class="max-w-7xl mx-auto w-full px-4 mt-4">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash-{{ category }} px-4 py-3 rounded-lg mb-2 flex items-center justify-between">
+          <span>{{ message }}</span>
+          <button onclick="this.parentElement.remove()" class="ml-4 opacity-60 hover:opacity-100">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      {% endfor %}
+    {% endwith %}
+  </div>
+
+  <!-- Main content -->
+  <main class="flex-1">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  <footer class="gradient-green text-green-200 text-center py-4 mt-8 text-sm">
+    <i class="fa-solid fa-seedling mr-1"></i>
+    PhytoScan — Powered by EfficientNetB0 · 99.75% accuracy · 21 species · 65 diseases
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block title %}PhytoScan — Detect Plant Diseases Instantly{% endblock %}
+{% block content %}
+
+<!-- Hero -->
+<div class="gradient-green text-white py-20 px-4">
+  <div class="max-w-4xl mx-auto text-center">
+    <div class="text-6xl mb-4"><i class="fa-solid fa-seedling text-green-300"></i></div>
+    <h1 class="text-5xl font-bold mb-4">PhytoScan</h1>
+    <p class="text-xl text-green-100 mb-2">
+      Upload a leaf photo. Get instant disease diagnosis, severity rating, and treatment plan.
+    </p>
+    <p class="text-green-200 mb-8 text-sm">
+      Powered by EfficientNetB0 · 99.75% accuracy · 21 crops · 65 disease classes
+    </p>
+    <div class="flex gap-4 justify-center flex-wrap">
+      <a href="{{ url_for('auth.signup') }}"
+         class="bg-white text-green-700 hover:bg-green-50 px-8 py-3 rounded-full
+                font-bold text-lg shadow-lg transition">
+        Get Started Free
+      </a>
+      <a href="{{ url_for('auth.login') }}"
+         class="border-2 border-white text-white hover:bg-white hover:text-green-700
+                px-8 py-3 rounded-full font-bold text-lg transition">
+        Login
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Stats bar -->
+<div class="bg-white border-b shadow-sm">
+  <div class="max-w-5xl mx-auto py-6 px-4 grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+    <div>
+      <div class="text-3xl font-bold text-green-700">99.75%</div>
+      <div class="text-gray-500 text-sm">Disease accuracy</div>
+    </div>
+    <div>
+      <div class="text-3xl font-bold text-green-700">21</div>
+      <div class="text-gray-500 text-sm">Crop species</div>
+    </div>
+    <div>
+      <div class="text-3xl font-bold text-green-700">65</div>
+      <div class="text-gray-500 text-sm">Disease classes</div>
+    </div>
+    <div>
+      <div class="text-3xl font-bold text-green-700">67K+</div>
+      <div class="text-gray-500 text-sm">Training images</div>
+    </div>
+  </div>
+</div>
+
+<!-- Features -->
+<div class="max-w-6xl mx-auto py-16 px-4">
+  <h2 class="text-3xl font-bold text-center text-gray-800 mb-12">How it works</h2>
+  <div class="grid md:grid-cols-3 gap-8">
+    {% for icon, title, desc in [
+      ('fa-upload','Upload a leaf photo','Take or upload a clear photo of a single plant leaf. Supports JPG and PNG.'),
+      ('fa-brain','AI analyses the image','Our EfficientNetB0 model identifies the plant species and detects any disease in under 2 seconds.'),
+      ('fa-file-medical','Get full diagnosis','See disease type, severity percentage, cause, symptoms and step-by-step treatment plan.')
+    ] %}
+    <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-100 text-center card-hover">
+      <div class="w-14 h-14 gradient-green rounded-2xl flex items-center justify-center mx-auto mb-4">
+        <i class="fa-solid {{ icon }} text-white text-2xl"></i>
+      </div>
+      <h3 class="font-bold text-gray-800 text-lg mb-2">{{ title }}</h3>
+      <p class="text-gray-500 text-sm leading-relaxed">{{ desc }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Supported crops -->
+<div class="bg-green-50 py-12 px-4">
+  <div class="max-w-5xl mx-auto">
+    <h2 class="text-2xl font-bold text-center text-gray-800 mb-8">Supported crops</h2>
+    <div class="flex flex-wrap gap-2 justify-center">
+      {% for crop in ['Apple','BitterGourd','Blueberry','Bottlegourd','Cauliflower',
+                      'Cherry','Chilli','Corn','Cucumber','Eggplant','Grape',
+                      'Orange','Peach','Pepperbell','Potato','Raspberry','Soybean',
+                      'Squash','Strawberry','Tomato','Turmeric'] %}
+        <span class="bg-white border border-green-200 text-green-700 px-4 py-1.5
+                     rounded-full text-sm font-medium shadow-sm">{{ crop }}</span>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="py-16 px-4 text-center">
+  <h2 class="text-3xl font-bold text-gray-800 mb-4">Ready to diagnose your crops?</h2>
+  <p class="text-gray-500 mb-8">Free to use. No credit card required.</p>
+  <a href="{{ url_for('auth.signup') }}"
+     class="gradient-green text-white px-10 py-4 rounded-full font-bold text-lg shadow-lg
+            hover:opacity-90 transition inline-block">
+    <i class="fa-solid fa-seedling mr-2"></i>Start Scanning Free
+  </a>
+</div>
+
+{% endblock %}

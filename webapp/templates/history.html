@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% block title %}Scan History — PhytoScan{% endblock %}
+{% block content %}
+
+<div class="max-w-7xl mx-auto px-4 py-8">
+
+  <!-- Header -->
+  <div class="flex items-center justify-between mb-6 flex-wrap gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-gray-800">Scan History</h1>
+      <p class="text-gray-400 text-sm mt-0.5">All your previous leaf diagnoses.</p>
+    </div>
+    <a href="{{ url_for('predict.predict_page') }}"
+       class="gradient-green text-white px-5 py-2.5 rounded-xl font-semibold
+              text-sm hover:opacity-90 transition flex items-center gap-2">
+      <i class="fa-solid fa-plus"></i> New Scan
+    </a>
+  </div>
+
+  <!-- Search -->
+  <form method="GET" class="mb-6">
+    <div class="relative max-w-md">
+      <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-gray-400 text-sm"></i>
+      <input type="text" name="q" value="{{ search }}"
+             placeholder="Search by species, disease or severity..."
+             class="w-full pl-9 pr-4 py-2.5 border border-gray-200 rounded-xl
+                    focus:outline-none focus:ring-2 focus:ring-green-400 text-sm bg-white">
+      {% if search %}
+      <a href="{{ url_for('history.history') }}"
+         class="absolute right-3 top-3 text-gray-400 hover:text-gray-600">
+        <i class="fa-solid fa-xmark text-sm"></i>
+      </a>
+      {% endif %}
+    </div>
+  </form>
+
+  {% if predictions.items %}
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 mb-8">
+      {% for pred in predictions.items %}
+      <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden
+                  card-hover flex flex-col">
+        <!-- Image -->
+        <a href="{{ url_for('predict.result', pred_id=pred.id) }}"
+           class="block overflow-hidden h-40 bg-gray-50">
+          <img src="{{ url_for('static', filename='uploads/' + pred.image_filename) }}"
+               alt="{{ pred.species }}"
+               class="w-full h-full object-cover hover:scale-105 transition duration-300"
+               onerror="this.src='https://placehold.co/300x160/dcfce7/166534?text=🌿'">
+        </a>
+        <!-- Info -->
+        <div class="p-4 flex-1 flex flex-col">
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <div>
+              <p class="font-bold text-gray-800 text-sm">{{ pred.species }}</p>
+              <p class="text-xs text-gray-500">{{ pred.disease.replace('_',' ') }}</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold shrink-0 {{ pred.severity_badge }}">
+              {{ pred.severity }}
+            </span>
+          </div>
+          <div class="flex items-center gap-2 mt-auto pt-2 border-t border-gray-50">
+            <span class="text-xs text-gray-400 flex-1">
+              <i class="fa-regular fa-clock mr-1"></i>
+              {{ pred.created_at.strftime('%d %b %Y') }}
+            </span>
+            <a href="{{ url_for('predict.result', pred_id=pred.id) }}"
+               class="text-green-600 hover:text-green-700 text-xs font-medium">
+              View
+            </a>
+            <span class="text-gray-200">|</span>
+            <a href="{{ url_for('history.download_pdf', pred_id=pred.id) }}"
+               class="text-red-400 hover:text-red-600 text-xs">
+              <i class="fa-solid fa-file-pdf"></i>
+            </a>
+            <span class="text-gray-200">|</span>
+            <form method="POST"
+                  action="{{ url_for('history.delete', pred_id=pred.id) }}"
+                  onsubmit="return confirm('Delete this scan?')">
+              <button type="submit" class="text-gray-300 hover:text-red-500 text-xs transition">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if predictions.pages > 1 %}
+    <div class="flex items-center justify-center gap-2">
+      {% if predictions.has_prev %}
+        <a href="{{ url_for('history.history', page=predictions.prev_num, q=search) }}"
+           class="px-4 py-2 border border-gray-200 rounded-xl text-sm hover:bg-gray-50">
+          <i class="fa-solid fa-chevron-left"></i>
+        </a>
+      {% endif %}
+      {% for p in predictions.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+        {% if p %}
+          <a href="{{ url_for('history.history', page=p, q=search) }}"
+             class="px-4 py-2 border rounded-xl text-sm
+                    {% if p == predictions.page %}gradient-green text-white border-green-600
+                    {% else %}border-gray-200 hover:bg-gray-50{% endif %}">
+            {{ p }}
+          </a>
+        {% else %}
+          <span class="px-2 text-gray-400">…</span>
+        {% endif %}
+      {% endfor %}
+      {% if predictions.has_next %}
+        <a href="{{ url_for('history.history', page=predictions.next_num, q=search) }}"
+           class="px-4 py-2 border border-gray-200 rounded-xl text-sm hover:bg-gray-50">
+          <i class="fa-solid fa-chevron-right"></i>
+        </a>
+      {% endif %}
+    </div>
+    {% endif %}
+
+  {% else %}
+    <div class="text-center py-20">
+      <i class="fa-solid fa-leaf text-5xl text-gray-200 mb-4"></i>
+      <p class="text-gray-400 text-lg font-medium">
+        {% if search %}No results for "{{ search }}"{% else %}No scans yet{% endif %}
+      </p>
+      {% if not search %}
+        <a href="{{ url_for('predict.predict_page') }}"
+           class="text-green-600 text-sm hover:underline mt-2 inline-block">
+          Scan your first leaf →
+        </a>
+      {% endif %}
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}
